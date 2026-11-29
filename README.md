@@ -9,6 +9,7 @@ A simple, full-stack school communication and task management platform that conn
 - [User Roles & Features](#-user-roles--features)
 - [Project Folder Structure](#-project-folder-structure)
 - [Tech Stack](#-tech-stack)
+- [Email Invitations & Brevo Integration](#-email-invitations--brevo-integration)
 - [How It Works](#-how-it-works)
 - [Getting Started (Beginner Guide)](#-getting-started-beginner-guide)
 - [Default Login Credentials](#-default-login-credentials)
@@ -126,9 +127,36 @@ Smart School Connect/
   - **Node.js & Express**: REST API server.
   - **MongoDB & Mongoose**: Document database for users, classes, and tasks.
   - **Socket.io**: Real-time event broadcasts.
-  - **Nodemailer**: Automated emails for onboarding invitations.
+  - **Brevo (Sendinblue) API**: Production transactional email delivery over HTTPS (port 443) for member invitations and password resets.
+  - **Nodemailer (SMTP)**: Local development email transporter and secondary fallback.
   - **JSON Web Tokens (JWT) & Bcrypt**: Secure token authentication and password hashing.
   - **Embedded MongoDB Memory Server**: Starts an in-memory database automatically if no external MongoDB URI is provided, so the app runs out of the box with zero database setup.
+
+---
+
+## ✉️ Email Invitations & Brevo Integration
+
+The Super Administrator provisions all non-admin accounts (Teachers, Students, and Parents) by sending them direct email invitations. Here is how the invitation email delivery works and why the architecture was upgraded:
+
+### 1. Initial Approach: Nodemailer with SMTP
+In early development, the application used **Nodemailer with standard SMTP** (using ports 587 and 465) to dispatch onboarding invitations, email verification OTPs, and password reset links. This worked smoothly in local environments.
+
+### 2. The Problem After Deployment (SMTP Port Blocking)
+When the backend was deployed to cloud hosting platforms (such as Render), invitation emails stopped sending:
+- Most cloud container platforms block or restrict outbound SMTP traffic on ports `25`, `465`, and `587` on standard and free-tier instances to prevent spam abuse.
+- As a result, Nodemailer SMTP connections timed out, and invited members never received their onboarding activation links.
+
+### 3. The Solution: Brevo (Sendinblue) HTTPS API
+To solve this permanently, we switched the primary production email delivery to the **Brevo Transactional Email REST API**:
+- **Reliable Port 443 (HTTPS)**: Requests are sent over standard HTTPS (`POST https://api.brevo.com/v3/smtp/email`) using the `BREVO_API_KEY`. Because HTTPS traffic is never blocked by cloud firewalls, emails are delivered reliably with zero port-blocking errors.
+- **Instant Delivery**: Invitation emails arrive in real recipient inboxes within seconds.
+- **Safe Fallback Chain**: If the `BREVO_API_KEY` is not present, the service gracefully falls back to Nodemailer SMTP or local simulation so that local development remains effortless.
+
+### 4. How Email Invitations Work After Deployment
+1. **Invite Creation**: The Super Administrator enters the member's full name, email address, and role in the **Invites & Directory** panel.
+2. **Token Generation**: The server generates a cryptographically secure 32-byte hex token that links to the school tenant.
+3. **Brevo Dispatch**: The backend sends a formatted HTML email via the Brevo HTTPS API containing a personalized onboarding link (`/onboard?token=...`).
+4. **Account Activation**: The invited user opens the email link, creates their account password, and is immediately redirected to their respective dashboard.
 
 ---
 
@@ -167,13 +195,13 @@ npm run install:all
 ### 4. Environment Setup (Optional)
 The backend comes with safe defaults and an **embedded in-memory MongoDB**, so it works right away out of the box with zero configuration!
 
-If you want to use custom settings (like MongoDB Atlas, your own email SMTP, or AI API keys):
+If you want to use custom settings (like MongoDB Atlas, Brevo API key for real email delivery in production, or AI keys):
 1. Navigate to the `backend` folder.
 2. Copy `.env.example` to `.env`:
    ```bash
    cp backend/.env.example backend/.env
    ```
-3. Open `backend/.env` and enter your keys (optional).
+3. Open `backend/.env` and enter your keys (e.g. `BREVO_API_KEY` for production email dispatch).
 
 ### 5. Start the Application
 
