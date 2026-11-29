@@ -2,25 +2,155 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   Base Styles & Typography
+   ========================================================================== */
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
   body {
     @apply bg-[#F6F8FC] text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply tracking-tight text-slate-900 font-bold;
   }
 }
 
-/* Custom scrollbars */
+/* ==========================================================================
+   Custom UI Component Classes
+   ========================================================================== */
+@layer components {
+  /* Dashboard Card Container */
+  .sc-card {
+    @apply bg-white border border-slate-200 rounded-3xl p-6 shadow-xs transition duration-200;
+  }
+
+  .sc-card:hover {
+    @apply border-slate-300 shadow-sm;
+  }
+
+  /* Interactive Clickable Card */
+  .sc-card-interactive {
+    @apply sc-card cursor-pointer hover:border-blue-300 hover:shadow-md transition-all duration-200;
+  }
+
+  /* Primary Button Styling */
+  .sc-btn-primary {
+    @apply px-4 py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] text-white rounded-xl text-xs font-bold shadow-sm hover:shadow transition duration-150 inline-flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  /* Secondary Button Styling */
+  .sc-btn-secondary {
+    @apply px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition duration-150 inline-flex items-center justify-center space-x-1.5;
+  }
+
+  /* Outline Button Styling */
+  .sc-btn-outline {
+    @apply px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition duration-150 inline-flex items-center justify-center space-x-1.5;
+  }
+
+  /* Standard Form Input Field */
+  .sc-input {
+    @apply w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:bg-white transition duration-150 placeholder:text-slate-400;
+  }
+
+  /* Status Pill Indicators */
+  .sc-pill {
+    @apply inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border transition duration-150;
+  }
+
+  .sc-pill-success {
+    @apply bg-emerald-50 text-emerald-700 border-emerald-200;
+  }
+
+  .sc-pill-warning {
+    @apply bg-amber-50 text-amber-700 border-amber-200;
+  }
+
+  .sc-pill-danger {
+    @apply bg-rose-50 text-rose-700 border-rose-200;
+  }
+
+  .sc-pill-info {
+    @apply bg-blue-50 text-blue-700 border-blue-200;
+  }
+
+  .sc-pill-purple {
+    @apply bg-purple-50 text-purple-700 border-purple-200;
+  }
+}
+
+/* ==========================================================================
+   Custom Scrollbar Utilities
+   ========================================================================== */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 9999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+
+/* ==========================================================================
+   Animations & Transition Effects
+   ========================================================================== */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseSubtle {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-pulse-subtle {
+  animation: pulseSubtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* ==========================================================================
+   Modal & Overlay Styling
+   ========================================================================== */
+.sc-modal-backdrop {
+  background-color: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.sc-glass-nav {
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }

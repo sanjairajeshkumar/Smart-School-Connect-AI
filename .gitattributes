@@ -1,0 +1,14 @@
+# ------------------------------------------------------------------------------
+# GitHub Linguist Language Detection Configuration
+# ------------------------------------------------------------------------------
+# By default, GitHub Linguist treats HTML and CSS as markup and excludes them
+# from repository language statistics.
+# These rules instruct GitHub to detect and display HTML and CSS in the language bar.
+
+*.html linguist-detectable=true
+*.css linguist-detectable=true
+
+# Ensure lockfiles and built assets do not distort language statistics
+package-lock.json linguist-generated=true
+dist/** linguist-generated=true
+dist/** linguist-vendored=true

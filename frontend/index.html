@@ -2,15 +2,39 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232563eb'><path d='M12 2L1 7l11 5 9-4.09V17h2V7L12 2z'/></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Smart School Connect - Full-stack school communication, task management, and grading platform." />
+    <meta name="theme-color" content="#2563EB" />
+    <meta name="application-name" content="Smart School Connect" />
+
+    <!-- Open Graph Metadata -->
+    <meta property="og:title" content="Smart School Connect" />
+    <meta property="og:description" content="Unified school platform connecting Administrators, Educators, Parents, and Students." />
+    <meta property="og:type" content="website" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232563eb'><path d='M12 2L1 7l11 5 9-4.09V17h2V7L12 2z'/></svg>" />
+
     <title>Smart School Connect</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Google Fonts Preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   </head>
   <body class="bg-[#F8FAFC] text-slate-800 antialiased font-['Plus_Jakarta_Sans',sans-serif]">
+    <!-- Accessible No-Script Fallback -->
+    <noscript>
+      <div style="padding: 2rem; text-align: center; font-family: sans-serif; background: #fff; margin: 2rem; border-radius: 1rem; border: 1px solid #e2e8f0;">
+        <h2 style="color: #2563eb; font-size: 1.5rem; font-weight: bold; margin-bottom: 0.5rem;">JavaScript Required</h2>
+        <p style="color: #64748b; font-size: 0.95rem;">Please enable JavaScript in your browser to access the Smart School Connect portal.</p>
+      </div>
+    </noscript>
+
+    <!-- React Application Mount Point -->
     <div id="root"></div>
+
+    <!-- Frontend Entrypoint -->
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
