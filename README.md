@@ -19,8 +19,8 @@ A simple, full-stack school communication and task management platform that conn
 
 **Smart School Connect** is designed to simplify daily school communication and academic tasks:
 - **Super Administrators** set up classes, timetables, and invite members via email.
-- **Teachers** take daily attendance, assign homework, review submitted homework photos, and grade student work with feedback.
-- **Parents** monitor their child's attendance, check grades, organize homework into focus batches, and message teachers.
+- **Teachers** assign homework, review submitted homework photos, and grade student work with feedback.
+- **Parents** monitor their child's coursework and grades, organize homework into focus batches, and message teachers.
 - **Students** check their class timetable, view homework, submit assignments with photos and notes, and ask questions to the built-in AI homework assistant.
 
 ---
@@ -35,12 +35,10 @@ A simple, full-stack school communication and task management platform that conn
   - **Students**: Assign them to their grade and section.
   - **Parents**: Securely link them directly to their enrolled child.
 - **School Directory & Moderation**: View all registered users with real-time search, filter by role, and remove members with the **Kick Out** action.
-- **School Attendance Overview**: Check daily attendance statistics across all classes.
 - **Broadcast Announcements**: Post school-wide notices visible to teachers and parents.
 
 ### 👨‍🏫 2. Teacher
-- **Classroom Dashboard**: View active classes, enrolled students, and pending homework reviews.
-- **Daily Attendance**: Mark students as `Present`, `Late`, or `Absent`, or use the **Mark All Present** button to quickly complete roll-call.
+- **Classroom Dashboard**: View active classes, enrolled student rosters, and pending homework reviews.
 - **Homework Management**: Create assignments with subject, title, instructions, due date, and max score.
 - **Grading Studio**: Review turned-in student homework photos in full resolution, read student notes and study time, and assign scores with personalized feedback.
 - **Parent Messaging**: Two-way messaging with parents.
@@ -48,13 +46,13 @@ A simple, full-stack school communication and task management platform that conn
 
 ### 👨‍👩‍👧 3. Parent
 - **Child Switcher**: Easily switch between enrolled children if multiple children attend the school.
-- **Attendance & Grades**: View real-time attendance rates and recent graded homework.
+- **Coursework & Grades**: View pending assignments, completed tasks, and recent teacher remarks.
 - **Task Batching**: Group homework into focus batches (e.g., "Batch 1: Weekday Tasks", "Batch 2: Weekend Projects") to keep study manageable.
 - **Teacher Chat**: Send direct messages to teachers regarding questions or updates.
 - **School AI Helper**: Ask questions about upcoming tests, tasks, and schedules.
 
 ### 🎓 4. Student
-- **My School Day**: View today's class timetable (time, subject, teacher, room) and attendance rate.
+- **My School Day**: View today's class timetable (time, subject, teacher, room) and active coursework.
 - **My Assignments**: View pending and completed homework tasks with priority badges and due dates.
 - **Homework Submission**:
   - Upload photos of handwritten homework or worksheets.
@@ -75,7 +73,7 @@ Smart School Connect/
 │   │   ├── config/            # Database (db.js) and environment configuration
 │   │   ├── controllers/       # Handles incoming API requests (auth, tasks, classes, etc.)
 │   │   ├── middleware/        # Authentication checks and error handling
-│   │   ├── models/            # MongoDB data schemas (User, Class, Task, Attendance, etc.)
+│   │   ├── models/            # MongoDB data schemas (User, Class, Task, Submission, etc.)
 │   │   ├── repositories/      # Database queries
 │   │   ├── routes/            # API route definitions (/api/auth, /api/tasks, etc.)
 │   │   ├── services/          # Business logic, email sending, AI, and WebSockets
@@ -121,14 +119,14 @@ Smart School Connect/
   - **Vite**: Fast development server and bundler.
   - **Tailwind CSS**: Clean, responsive styling.
   - **Lucide React**: User interface icons.
-  - **Socket.io Client**: Real-time updates for attendance and grades.
+  - **Socket.io Client**: Real-time updates for homework submissions and grades.
   - **Axios**: HTTP requests to backend endpoints.
 
 - **Backend**:
   - **Node.js & Express**: REST API server.
-  - **MongoDB & Mongoose**: Document database for users, classes, tasks, and attendance.
+  - **MongoDB & Mongoose**: Document database for users, classes, and tasks.
   - **Socket.io**: Real-time event broadcasts.
-  - **Nodemailer**: Automated emails for invitations and alerts.
+  - **Nodemailer**: Automated emails for onboarding invitations.
   - **JSON Web Tokens (JWT) & Bcrypt**: Secure token authentication and password hashing.
   - **Embedded MongoDB Memory Server**: Starts an in-memory database automatically if no external MongoDB URI is provided, so the app runs out of the box with zero database setup.
 
@@ -140,8 +138,7 @@ Smart School Connect/
 2. **Member Onboarding**: The admin sends email invitations to teachers, students, and parents.
 3. **Account Activation**: Each invited user clicks the invitation link received in their email and sets their own password.
 4. **Daily School Workflow**:
-   - The teacher takes morning attendance (parents of absent students receive email alerts).
-   - The teacher creates assignments.
+   - The teacher creates assignments for their class.
    - The student logs in, views their homework, and uploads photos of their work.
    - The teacher reviews the photos and assigns a score and feedback.
    - Both the student and parent see the graded result in real time.

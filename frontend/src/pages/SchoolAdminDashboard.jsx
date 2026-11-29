@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { schoolService } from '../services/schoolService';
 import { authService } from '../services/authService';
-import { attendanceService } from '../services/attendanceService';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import {
   Building2,
@@ -53,8 +52,6 @@ export const SchoolAdminDashboard = ({ activeTab = 'overview', onNavigate }) => 
   const [invitations, setInvitations] = useState([]);
   const [directoryUsers, setDirectoryUsers] = useState([]);
   const [studentsList, setStudentsList] = useState([]);
-  const [attendanceOverview, setAttendanceOverview] = useState(null);
-  const [attendanceDate, setAttendanceDate] = useState(new Date().toISOString().split('T')[0]);
   const [loading, setLoading] = useState(true);
 
   // Filter States
@@ -106,13 +103,12 @@ export const SchoolAdminDashboard = ({ activeTab = 'overview', onNavigate }) => 
   const loadData = async () => {
     try {
       setLoading(true);
-      const [analyticsRes, classRes, inviteRes, studentRes, usersRes, attRes] = await Promise.all([
+      const [analyticsRes, classRes, inviteRes, studentRes, usersRes] = await Promise.all([
         schoolService.getAnalytics().catch(() => ({ success: false })),
         schoolService.getClasses().catch(() => ({ success: false })),
         schoolService.getInvitations().catch(() => ({ success: false })),
         authService.getLinkedStudents().catch(() => ({ success: false })),
         schoolService.getUsers().catch(() => ({ success: false })),
-        attendanceService.getSchoolOverview(attendanceDate).catch(() => ({ success: false })),
       ]);
 
       if (analyticsRes.success) setAnalytics(analyticsRes.data);
@@ -120,7 +116,6 @@ export const SchoolAdminDashboard = ({ activeTab = 'overview', onNavigate }) => 
       if (inviteRes.success) setInvitations(inviteRes.data || []);
       if (studentRes.success) setStudentsList(studentRes.data || []);
       if (usersRes.success) setDirectoryUsers(usersRes.data || []);
-      if (attRes.success) setAttendanceOverview(attRes.data);
     } catch (err) {
       console.error('Failed to load school admin dashboard:', err);
     } finally {
@@ -133,7 +128,7 @@ export const SchoolAdminDashboard = ({ activeTab = 'overview', onNavigate }) => 
     const handleFocus = () => loadData();
     window.addEventListener('focus', handleFocus);
     return () => window.removeEventListener('focus', handleFocus);
-  }, [attendanceDate]);
+  }, []);
 
   // Open invite modal with fresh roster sync
   const handleOpenInvite = async (role = 'teacher', classId = '') => {
@@ -472,7 +467,6 @@ export const SchoolAdminDashboard = ({ activeTab = 'overview', onNavigate }) => 
               {activeTab === 'overview' && 'Super Administrator Portal'}
               {activeTab === 'classes' && 'Academic Classes & Structure'}
               {activeTab === 'invitations' && 'School Directory & Member Provisioning'}
-              {activeTab === 'attendance' && 'Campus Attendance & Daily Roll Call'}
             </h2>
             <span className="px-3 py-1 bg-purple-100 text-purple-800 border border-purple-200 rounded-full text-xs font-bold uppercase tracking-wider">
               Super Admin
@@ -575,18 +569,18 @@ export const SchoolAdminDashboard = ({ activeTab = 'overview', onNavigate }) => 
             </div>
 
             <div 
-              onClick={() => onNavigate('attendance')} 
+              onClick={() => onNavigate('classes')} 
               className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs hover:border-emerald-300 cursor-pointer transition"
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-slate-500">Today Attendance</span>
-                <CalendarCheck2 className="w-4 h-4 text-emerald-600" />
+                <span className="text-xs font-semibold text-slate-500">Active Classrooms</span>
+                <Building2 className="w-4 h-4 text-emerald-600" />
               </div>
               <span className="text-3xl font-extrabold text-emerald-600 block">
-                {analytics?.attendanceRate || 96}%
+                {analytics?.classesCount || 0}
               </span>
               <span className="text-[11px] text-emerald-600 font-medium mt-1 flex items-center space-x-1">
-                <span>Daily roll-call details</span>
+                <span>Manage classes & cohorts</span>
                 <ChevronRight className="w-3 h-3" />
               </span>
             </div>
@@ -1025,131 +1019,7 @@ export const SchoolAdminDashboard = ({ activeTab = 'overview', onNavigate }) => 
         </div>
       )}
 
-      {/* ========================================================================= */}
-      {/* VIEW 4: SCHOOL ATTENDANCE                                                 */}
-      {/* ========================================================================= */}
-      {activeTab === 'attendance' && (
-        <div className="space-y-8 animate-in fade-in duration-200">
-          
-          {/* Date Selector Header */}
-          <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h3 className="text-lg font-bold text-slate-900 flex items-center space-x-2">
-                <CalendarCheck2 className="w-5 h-5 text-emerald-600" />
-                <span>Daily Campus Attendance Overview</span>
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">Real-time roll-call compliance and classroom attendance records</p>
-            </div>
 
-            <div className="flex items-center space-x-2">
-              <label className="text-xs font-semibold text-slate-600">Select Date:</label>
-              <input
-                type="date"
-                value={attendanceDate}
-                onChange={(e) => setAttendanceDate(e.target.value)}
-                className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800"
-              />
-            </div>
-          </div>
-
-          {/* Attendance Stats Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-5">
-            <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs">
-              <span className="text-xs font-semibold text-slate-500 block mb-1">Campus Attendance Rate</span>
-              <span className="text-3xl font-extrabold text-emerald-600 block">
-                {attendanceOverview?.overallRate || 96}%
-              </span>
-              <span className="text-[11px] text-slate-400 mt-1 block">Live Daily Average</span>
-            </div>
-
-            <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs">
-              <span className="text-xs font-semibold text-slate-500 block mb-1">Present on Campus</span>
-              <span className="text-3xl font-extrabold text-slate-900 block">
-                {attendanceOverview?.totalPresent || 0}
-              </span>
-              <span className="text-[11px] text-emerald-600 font-medium mt-1 block">Confirmed Checked In</span>
-            </div>
-
-            <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs">
-              <span className="text-xs font-semibold text-slate-500 block mb-1">Recorded Absences</span>
-              <span className="text-3xl font-extrabold text-rose-600 block">
-                {attendanceOverview?.totalAbsent || 0}
-              </span>
-              <span className="text-[11px] text-rose-500 font-medium mt-1 block">Alerts Dispatched to Parents</span>
-            </div>
-
-            <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs">
-              <span className="text-xs font-semibold text-slate-500 block mb-1">Late Arrivals</span>
-              <span className="text-3xl font-extrabold text-amber-600 block">
-                {attendanceOverview?.totalLate || 0}
-              </span>
-              <span className="text-[11px] text-amber-600 font-medium mt-1 block">Tardy Check-ins</span>
-            </div>
-          </div>
-
-          {/* Class by Class Attendance Breakdown Table */}
-          <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-5">
-            <h3 className="text-lg font-bold text-slate-900">Classroom Roll-Call Breakdown</h3>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-slate-100 text-slate-400 uppercase tracking-wider font-bold">
-                    <th className="pb-3 pl-2">Classroom</th>
-                    <th className="pb-3">Room</th>
-                    <th className="pb-3">Roll-Call Status</th>
-                    <th className="pb-3">Present</th>
-                    <th className="pb-3">Absent</th>
-                    <th className="pb-3">Late</th>
-                    <th className="pb-3">Attendance Rate</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 text-slate-700">
-                  {(!attendanceOverview?.classBreakdown || attendanceOverview.classBreakdown.length === 0) ? (
-                    <tr>
-                      <td colSpan="7" className="py-6 text-center text-slate-400 font-medium">
-                        No classroom attendance records found for {attendanceDate}.
-                      </td>
-                    </tr>
-                  ) : (
-                    attendanceOverview.classBreakdown.map((c) => (
-                      <tr key={c.classId} className="hover:bg-slate-50 transition">
-                        <td className="py-3.5 pl-2 font-bold text-slate-900">{c.className}</td>
-                        <td className="py-3.5 text-slate-500">{c.roomNumber || 'Room 101'}</td>
-                        <td className="py-3.5">
-                          {c.marked ? (
-                            <span className="inline-flex items-center space-x-1 text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                              <CheckCircle className="w-3 h-3" />
-                              <span>Marked by {c.markedByName || 'Teacher'}</span>
-                            </span>
-                          ) : (
-                            <span className="text-amber-700 font-bold bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                              Pending Submission
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-3.5 font-bold text-emerald-600">{c.present}</td>
-                        <td className="py-3.5 font-bold text-rose-600">{c.absent}</td>
-                        <td className="py-3.5 font-bold text-amber-600">{c.late}</td>
-                        <td className="py-3.5 font-bold">
-                          <div className="flex items-center space-x-2">
-                            <span>{c.rate}%</span>
-                            <div className="w-16 bg-slate-100 rounded-full h-1.5 overflow-hidden">
-                              <div
-                                className="bg-emerald-500 h-1.5 rounded-full"
-                                style={{ width: `${c.rate}%` }}
-                              />
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* ========================================================================= */}
       {/* MODAL 1: INVITE MEMBER                                                    */}

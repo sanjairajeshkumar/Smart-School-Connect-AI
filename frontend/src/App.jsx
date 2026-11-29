@@ -67,7 +67,7 @@ export default function App() {
   const renderContent = () => {
     // 1. Super Admin & School Admin Routing
     if (role === 'school_admin' || role === 'super_admin') {
-      if (['overview', 'classes', 'invitations', 'attendance'].includes(activeTab)) {
+      if (['overview', 'classes', 'invitations'].includes(activeTab)) {
         return <SchoolAdminDashboard activeTab={activeTab} onNavigate={setActiveTab} />;
       }
       if (activeTab === 'messages') {
@@ -80,7 +80,7 @@ export default function App() {
 
     // 2. Teacher Routing
     if (role === 'teacher') {
-      if (['overview', 'attendance', 'homework', 'messages'].includes(activeTab)) {
+      if (['overview', 'homework', 'messages'].includes(activeTab)) {
         return <TeacherDashboard activeTab={activeTab} onNavigate={setActiveTab} />;
       }
       if (activeTab === 'ai-assistant') {

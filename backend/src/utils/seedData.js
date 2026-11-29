@@ -28,7 +28,6 @@ const seedInitialData = async () => {
         settings: {
           currency: 'USD',
           allowParentMessaging: true,
-          autoSendAttendanceAlerts: true,
         },
       });
       console.log(`[System Init] Created primary school tenant: ${defaultSchool.name}`);

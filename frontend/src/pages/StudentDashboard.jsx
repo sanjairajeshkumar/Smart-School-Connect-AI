@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { taskService } from '../services/taskService';
-import { attendanceService } from '../services/attendanceService';
 import { getSocket } from '../services/socket';
 import { Badge } from '../components/common/Badge';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
@@ -22,7 +21,6 @@ import {
 export const StudentDashboard = ({ onNavigate }) => {
   const { user, addNotification } = useAuth();
   const [tasks, setTasks] = useState([]);
-  const [attendance, setAttendance] = useState(null);
   const [loading, setLoading] = useState(true);
 
   // Homework submission modal state
@@ -34,13 +32,8 @@ export const StudentDashboard = ({ onNavigate }) => {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [taskRes, attRes] = await Promise.all([
-        taskService.getTasks(),
-        attendanceService.getStudentAttendance(user?._id),
-      ]);
-
+      const taskRes = await taskService.getTasks();
       if (taskRes.success) setTasks(taskRes.data);
-      if (attRes.success) setAttendance(attRes.data);
     } catch (err) {
       console.error('Failed to load student dashboard:', err);
     } finally {
@@ -161,9 +154,9 @@ export const StudentDashboard = ({ onNavigate }) => {
 
         <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs">
           <span className="text-3xl font-extrabold text-blue-600 block mb-1">
-            {attendance?.attendancePercentage || 98}%
+            {tasks.length}
           </span>
-          <span className="text-xs font-semibold text-slate-500">Attendance Rate</span>
+          <span className="text-xs font-semibold text-slate-500">Total Coursework</span>
         </div>
       </div>
 

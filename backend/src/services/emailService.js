@@ -255,38 +255,7 @@ class EmailService {
   }
 
   /**
-   * 4. Real-time Attendance Alert Email
-   */
-  async sendAttendanceAlertEmail({ to, parentName, studentName, date, status, remarks }) {
-    const html = `
-      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 16px; background-color: #ffffff;">
-        <div style="text-align: center; margin-bottom: 24px;">
-          <h1 style="color: #2563eb; font-size: 26px; font-weight: 800; margin: 0;">school<span style="color: #0f172a;">connect</span></h1>
-          <p style="color: #64748b; font-size: 14px; margin-top: 6px;">Daily Attendance Notification</p>
-        </div>
-        <div style="background-color: #f8fafc; border-radius: 12px; padding: 24px; margin-bottom: 24px; border: 1px solid #e2e8f0;">
-          <h2 style="color: #0f172a; font-size: 18px; font-weight: 700; margin-top: 0;">Attendance Alert: ${studentName}</h2>
-          <p style="color: #334155; font-size: 14px; line-height: 1.6;">Dear <strong>${parentName || 'Parent'}</strong>,</p>
-          <p style="color: #334155; font-size: 14px; line-height: 1.6;">This is an automated notification regarding your child's attendance for today, <strong>${date}</strong>.</p>
-          <div style="padding: 16px; background-color: #fee2e2; border-left: 4px solid #ef4444; border-radius: 8px; margin: 16px 0;">
-            <p style="margin: 0; color: #991b1b; font-weight: 600; font-size: 15px;">Status: ${status.toUpperCase()}</p>
-            ${remarks ? `<p style="margin: 4px 0 0; color: #7f1d1d; font-size: 13px;">Remarks: ${remarks}</p>` : ''}
-          </div>
-          <p style="color: #64748b; font-size: 13px;">You can view the real-time class log on your Parent Portal.</p>
-        </div>
-      </div>
-    `;
-
-    return await this.sendMail({
-      to,
-      subject: `Attendance Notice: ${studentName} marked ${status} on ${date}`,
-      html,
-      text: `Dear ${parentName},\n\nYour child ${studentName} was marked ${status} on ${date}.\n${remarks ? `Remarks: ${remarks}\n` : ''}`,
-    });
-  }
-
-  /**
-   * 5. Send Homework Grade & Review Email (to Parent and Student)
+   * 4. Send Homework Grade & Review Email (to Parent and Student)
    */
   async sendGradeReviewEmail({ to, recipientName, studentName, taskTitle, subject, score, maxScore, feedback, teacherName, attachmentUrl, attachments = [] }) {
     const photoList = Array.isArray(attachments) && attachments.length > 0

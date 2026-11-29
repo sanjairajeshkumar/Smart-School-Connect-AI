@@ -3,7 +3,6 @@ const School = require('../models/School');
 const Class = require('../models/Class');
 const User = require('../models/User');
 const Invitation = require('../models/Invitation');
-const Attendance = require('../models/Attendance');
 const emailService = require('./emailService');
 
 class SchoolService {
@@ -40,30 +39,13 @@ class SchoolService {
       parentsCount,
       classesCount,
       school,
-      todayAttendance,
     ] = await Promise.all([
       User.countDocuments({ schoolId, role: 'student' }),
       User.countDocuments({ schoolId, role: 'teacher' }),
       User.countDocuments({ schoolId, role: 'parent' }),
       Class.countDocuments({ schoolId }),
       School.findById(schoolId),
-      Attendance.find({ schoolId, date: new Date().toISOString().split('T')[0] }),
     ]);
-
-    // Calculate attendance percentage for today
-    let totalAttendanceRecords = 0;
-    let presentCount = 0;
-    for (const att of todayAttendance) {
-      for (const rec of att.records) {
-        totalAttendanceRecords++;
-        if (rec.status === 'present' || rec.status === 'late') {
-          presentCount++;
-        }
-      }
-    }
-    const attendanceRate = totalAttendanceRecords > 0
-      ? Math.round((presentCount / totalAttendanceRecords) * 100)
-      : 96; // Healthy baseline if not marked yet today
 
     return {
       studentsCount,
@@ -73,7 +55,6 @@ class SchoolService {
       totalUsers: studentsCount + teachersCount + parentsCount,
       seatsLimit: school?.seatsLimit || 500,
       seatsUsedPercentage: Math.min(100, Math.round(((studentsCount + teachersCount) / (school?.seatsLimit || 500)) * 100)),
-      attendanceRate,
       subscriptionPlan: school?.subscriptionPlan || 'pro',
       subscriptionStatus: school?.subscriptionStatus || 'active',
       academicYear: school?.currentAcademicYear || '2026-2027',

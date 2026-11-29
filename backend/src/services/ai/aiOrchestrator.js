@@ -240,7 +240,7 @@ ${pendingList}
       return `You have completed ${completed.length} task(s) and have ${pending.length} pending task(s). Keep up the great effort!`;
     }
 
-    return `Hello ${userName}! Based on your current school records, you have ${totalClasses} active classes and ${schoolStats?.totalStudents ?? 24} enrolled students in Hogwarts. You can ask me to summarize homework, check class schedules, or review attendance.`;
+    return `Hello ${userName}! Based on your current school records, you have ${totalClasses} active classes and ${schoolStats?.totalStudents ?? 24} enrolled students in Hogwarts. You can ask me to summarize homework or check class schedules.`;
   }
 }
 

@@ -61,7 +61,6 @@ const schoolSchema = new mongoose.Schema(
       default: {
         currency: 'USD',
         allowParentMessaging: true,
-        autoSendAttendanceAlerts: true,
       },
     },
   },

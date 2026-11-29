@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { taskService } from '../services/taskService';
 import { messageService } from '../services/messageService';
-import { attendanceService } from '../services/attendanceService';
 import { getSocket } from '../services/socket';
 import { AISummaryCard } from '../components/ai/AISummaryCard';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
@@ -33,7 +32,6 @@ export const ParentDashboard = ({ activeTab = 'overview', onNavigate }) => {
   const [tasks, setTasks] = useState([]);
   const [batches, setBatches] = useState([]);
   const [messages, setMessages] = useState([]);
-  const [attendanceSummary, setAttendanceSummary] = useState(null);
   const [loading, setLoading] = useState(true);
 
   // Homework tab filtering
@@ -55,11 +53,6 @@ export const ParentDashboard = ({ activeTab = 'overview', onNavigate }) => {
       if (taskRes.success) setTasks(taskRes.data || []);
       if (batchRes.success) setBatches(batchRes.data || []);
       if (msgRes.success) setMessages(msgRes.data || []);
-
-      if (primaryChild?._id) {
-        const attRes = await attendanceService.getStudentAttendance(primaryChild._id);
-        if (attRes.success) setAttendanceSummary(attRes.data);
-      }
     } catch (err) {
       console.error('Failed to load parent dashboard:', err);
     } finally {
@@ -76,15 +69,6 @@ export const ParentDashboard = ({ activeTab = 'overview', onNavigate }) => {
     const socket = getSocket();
     if (!socket) return;
 
-    const onAttendanceUpdated = (data) => {
-      addNotification({
-        type: 'info',
-        title: 'Attendance Marked',
-        message: `Today's class attendance was marked by ${data.markedByName || 'Teacher'}.`,
-      });
-      loadData();
-    };
-
     const onGradeUpdated = (data) => {
       addNotification({
         type: 'success',
@@ -98,12 +82,10 @@ export const ParentDashboard = ({ activeTab = 'overview', onNavigate }) => {
       loadData();
     };
 
-    socket.on('attendance:updated', onAttendanceUpdated);
     socket.on('grade:updated', onGradeUpdated);
     socket.on('task:created', onTaskCreated);
 
     return () => {
-      socket.off('attendance:updated', onAttendanceUpdated);
       socket.off('grade:updated', onGradeUpdated);
       socket.off('task:created', onTaskCreated);
     };
@@ -417,20 +399,7 @@ export const ParentDashboard = ({ activeTab = 'overview', onNavigate }) => {
       </div>
 
       {/* Metrics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-5">
-        <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-slate-500">Live Attendance</span>
-            <CalendarCheck2 className="w-4 h-4 text-emerald-600" />
-          </div>
-          <span className="text-3xl font-extrabold text-emerald-600 block mb-1">
-            {attendanceSummary?.attendancePercentage || 98}%
-          </span>
-          <span className="text-[11px] text-slate-400">
-            {attendanceSummary?.presentDays || 18} days present this term
-          </span>
-        </div>
-
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
         <div
           onClick={() => onNavigate('homework')}
           className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs cursor-pointer hover:border-blue-300 transition"

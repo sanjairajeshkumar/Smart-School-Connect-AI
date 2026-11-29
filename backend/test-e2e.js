@@ -190,22 +190,8 @@ async function runTests() {
     console.log(`Status: ${parentOnboard.status}, Activated User: ${parentOnboard.data?.data?.user?.email}`);
     const parentToken = parentOnboard.data?.data?.token;
 
-    // Test 10: Teacher Marks Real-Time Attendance
-    console.log('\n[10] Teacher Marking Daily Attendance...');
-    const attendanceRes = await request(
-      '/api/attendance/mark',
-      'POST',
-      {
-        classId,
-        date: new Date().toISOString().split('T')[0],
-        records: [{ studentId, studentName: 'Jordan Hayes', status: 'present', remarks: 'On time and engaged' }],
-      },
-      { Authorization: `Bearer ${teacherToken}` }
-    );
-    console.log(`Status: ${attendanceRes.status}, Message: ${attendanceRes.data?.message}`);
-
-    // Test 11: Teacher Creates Assignment
-    console.log('\n[11] Teacher Creating Assignment...');
+    // Test 10: Teacher Creates Assignment
+    console.log('\n[10] Teacher Creating Assignment...');
     const taskRes = await request(
       '/api/tasks',
       'POST',

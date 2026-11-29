@@ -21,7 +21,6 @@ export const Sidebar = ({ activeTab, onSelectTab, role }) => {
         { id: 'overview', label: 'Admin Overview', icon: LayoutDashboard },
         { id: 'classes', label: 'Classes & Structure', icon: Building },
         { id: 'invitations', label: 'Invites & Directory', icon: MailPlus },
-        { id: 'attendance', label: 'School Attendance', icon: CalendarCheck2 },
         { id: 'messages', label: 'Announcements', icon: MessageSquare },
         { id: 'ai-assistant', label: 'School AI', icon: Bot, isAi: true },
       ];
@@ -31,7 +30,6 @@ export const Sidebar = ({ activeTab, onSelectTab, role }) => {
     if (role === 'teacher') {
       return [
         { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-        { id: 'attendance', label: 'Daily Attendance', icon: CalendarCheck2 },
         { id: 'homework', label: 'Assignments & Grading', icon: BookOpen },
         { id: 'messages', label: 'Parent Messages', icon: MessageSquare },
         { id: 'ai-assistant', label: 'AI Message Assistant', icon: Bot, isAi: true },
@@ -95,9 +93,9 @@ export const Sidebar = ({ activeTab, onSelectTab, role }) => {
             <span>Role Context</span>
           </p>
           <p className="leading-relaxed">
-            {role === 'school_admin' && 'Manage tenant classes, send real email invites to staff/students/parents, track attendance and SaaS limits.'}
-            {role === 'teacher' && 'Mark daily live attendance, publish assignments, grade student submissions, and compose parent updates.'}
-            {role === 'parent' && 'Track live attendance, review graded work, sequence focus study batches, and communicate with teachers.'}
+            {role === 'school_admin' && 'Manage tenant classes, send real email invites to staff/students/parents, and manage school directory.'}
+            {role === 'teacher' && 'Publish assignments, grade student submissions, and compose parent updates.'}
+            {role === 'parent' && 'Review graded work, sequence focus study batches, and communicate with teachers.'}
             {role === 'student' && 'View your daily timetable, submit assignments for grading, and track your learning progress.'}
           </p>
         </div>

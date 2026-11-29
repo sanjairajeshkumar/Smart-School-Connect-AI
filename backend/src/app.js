@@ -6,7 +6,6 @@ const errorHandler = require('./middleware/errorMiddleware');
 
 const authRoutes = require('./routes/authRoutes');
 const schoolRoutes = require('./routes/schoolRoutes');
-const attendanceRoutes = require('./routes/attendanceRoutes');
 const taskRoutes = require('./routes/taskRoutes');
 const messageRoutes = require('./routes/messageRoutes');
 const aiRoutes = require('./routes/aiRoutes');
@@ -31,7 +30,6 @@ app.get('/api/health', (req, res) => {
 // Mount Production API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/school', schoolRoutes);
-app.use('/api/attendance', attendanceRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/ai', aiRoutes);
