@@ -25,7 +25,7 @@ class TaskRepository {
 
   async findByTeacher(teacherId, filter = {}) {
     return await Task.find({ teacherId, ...filter })
-      .populate('assignedStudentId', 'name grade pin')
+      .populate('assignedStudentId', 'name grade email')
       .sort({ createdAt: -1 });
   }
 

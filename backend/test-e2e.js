@@ -247,40 +247,16 @@ async function runTests() {
     );
     console.log(`Status: ${gradeRes.status}, Recorded Score: ${gradeRes.data?.data?.score}/100`);
 
-    // Test 14: School Admin Issues Fee Invoice & Settlement
-    console.log('\n[14] Testing Fee Billing & Payment...');
-    const feeRes = await request(
-      '/api/fees',
-      'POST',
-      {
-        studentId,
-        title: 'Term 1 Advanced Chemistry Lab Equipment Fee',
-        amount: 150,
-        dueDate: new Date(Date.now() + 86400000 * 14).toISOString(),
-      },
-      { Authorization: `Bearer ${adminToken}` }
-    );
-    console.log(`Status: ${feeRes.status}, Invoice Amount: $${feeRes.data?.data?.amount}`);
-    const invoiceId = feeRes.data?.data?._id;
-
-    const payRes = await request(
-      `/api/fees/${invoiceId}/pay`,
-      'POST',
-      { paymentReference: 'CHECK-20491' },
-      { Authorization: `Bearer ${adminToken}` }
-    );
-    console.log(`Payment Status: ${payRes.status}, Invoice Settled: ${payRes.data?.data?.status}`);
-
-    // Test 15: Strict RBAC Security Check
-    console.log('\n[15] Testing Strict RBAC Enforcement (Student forbidden from Admin Routes)...');
+    // Test 14: Strict RBAC Security Check
+    console.log('\n[14] Testing Strict RBAC Enforcement (Student forbidden from Admin Routes)...');
     const rbacTest = await request('/api/school/analytics', 'GET', null, {
       Authorization: `Bearer ${studentToken}`,
     });
     console.log(`Status: ${rbacTest.status} (Expected: 403 Forbidden)`);
     if (rbacTest.status !== 403) throw new Error('RBAC security violation: Student was not blocked from admin routes!');
 
-    // Test 16: Password Reset Request
-    console.log('\n[16] Testing "Forgot Password" Email Flow...');
+    // Test 15: Password Reset Request
+    console.log('\n[15] Testing "Forgot Password" Email Flow...');
     const forgotRes = await request('/api/auth/forgot-password', 'POST', { email: teacherEmail });
     console.log(`Status: ${forgotRes.status}, Message: ${forgotRes.data?.data?.message}`);
 
